@@ -1,0 +1,42 @@
+# Connections, Pools and Variables for LOCAL development only.
+# Astro loads this file on `astro dev start` / `astro dev restart`.
+# Do NOT commit real passwords: keep the placeholders below in Git and type your own values locally.
+# Docs: https://www.astronomer.io/docs/astro/cli/develop-project#configure-airflow_settingsyaml-local-development-only
+
+airflow:
+  connections:
+    # PostgreSQL for the weather pipeline (service "weather-db" in docker-compose.override.yml)
+    - conn_id: weather_db
+      conn_type: postgres
+      conn_host: weather-db          # service name, works on any laptop
+      conn_schema: airflow_db
+      conn_login: airflow
+      conn_password: airflow123
+      conn_port: 5432                # port INSIDE the Docker network
+
+    # Open-Meteo weather API (no key needed)
+    - conn_id: open_meteo_api
+      conn_type: http
+      conn_host: https://api.open-meteo.com
+
+    # NASA API. DEMO_KEY works for testing (limited calls per hour).
+    # Get your own free key at https://api.nasa.gov and put it here.
+    - conn_id: nasa_api
+      conn_type: http
+      conn_host: https://api.nasa.gov
+      conn_extra:
+        api_key: DEMO_KEY
+
+    # Snowflake: replace the <...> placeholders with your own account details
+    - conn_id: my_snowflake_connection
+      conn_type: snowflake
+      conn_login: <your_snowflake_user>
+      conn_password: <your_snowflake_password>
+      conn_extra:
+        account: <orgname-accountname>     # e.g. myorg-xy12345 (Snowflake: Admin > Accounts)
+        warehouse: COMPUTE_WH
+        database: AIRFLOW_DB
+        schema: PUBLIC
+        role: SYSADMIN
+  pools: []
+  variables: []

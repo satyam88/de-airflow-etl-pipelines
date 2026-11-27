@@ -1,0 +1,4 @@
+# Provider packages used by the DAGs (not pre-installed in Astro Runtime 3.x)
+apache-airflow-providers-http
+apache-airflow-providers-postgres
+apache-airflow-providers-snowflake

@@ -1,0 +1,17 @@
+services:
+  # PostgreSQL database that stores the weather data
+  weather-db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow123
+      POSTGRES_DB: airflow_db
+    ports:
+      - "5433:5432"     # laptop port 5433 -> container port 5432
+    volumes:
+      - weather_postgres_data:/var/lib/postgresql/data
+    networks:
+      - airflow         # same Docker network as the Airflow containers
+
+volumes:
+  weather_postgres_data:
