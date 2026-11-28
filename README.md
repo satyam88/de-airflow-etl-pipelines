@@ -2,12 +2,12 @@
 
 Three Airflow 3 DAGs that pull data from public APIs and load it into PostgreSQL and Snowflake, running locally with the Astronomer Astro CLI.
 
-![NASA APOD pipeline](include/nasa_architecture.png)
+![NASA EPIC pipeline](include/nasa_architecture.png)
 
 | DAG | Schedule | What it does |
 |---|---|---|
 | `weather_etl_pipeline` | daily | Current weather from the Open-Meteo API into PostgreSQL (`weather_data` table) |
-| `nasa_apod_snowflake` | daily | NASA Astronomy Picture of the Day into Snowflake (`AIRFLOW_DB.PUBLIC.apod_data`) |
+| `nasa_epic_snowflake` | daily | NASA EPIC photos of the whole Earth into Snowflake (`AIRFLOW_DB.PUBLIC.epic_data`), one row per photo, MERGE so re-runs add no duplicates |
 | `ml_pipeline` | weekly | A 3-step demo of an ML workflow (preprocess, train, evaluate) |
 
 ## Project layout
@@ -47,7 +47,9 @@ astro dev pytest
 
 If port 5432 is already used on your laptop, run `astro config set postgres.port 5435` first.
 
-## Snowflake setup (run once in a Snowflake worksheet)
+## Snowflake setup (run once in Snowflake)
+
+In Snowsight open **Workspaces → + Add new → SQL File**, paste the SQL and use **▼ → Run All** (▶ alone runs only the statement the cursor is on).
 
 ```sql
 USE ROLE SYSADMIN;
@@ -67,14 +69,40 @@ CREATE SCHEMA IF NOT EXISTS PUBLIC;
 SELECT
   CURRENT_ORGANIZATION_NAME()  AS org_name,
   CURRENT_ACCOUNT_NAME()       AS account_name,   -- account = <org_name>-<account_name>
-  CURRENT_REGION()             AS region;
+  CURRENT_USER()               AS user_name;
 ```
 
 Check the loaded data after a DAG run:
 
 ```sql
-SELECT * FROM AIRFLOW_DB.PUBLIC.apod_data ORDER BY created_at DESC;
+USE ROLE SYSADMIN;
+USE WAREHOUSE COMPUTE_WH;
+USE DATABASE AIRFLOW_DB;
+USE SCHEMA PUBLIC;
+
+-- 1. Which tables exist?
+SHOW TABLES;
+
+-- 2. Columns of the table
+DESCRIBE TABLE EPIC_DATA;
+
+-- 3. All photos, newest first (open an image_url in a browser to see the photo)
+SELECT * FROM EPIC_DATA ORDER BY image_date DESC;
+
+-- 4. How many photos per day?
+SELECT DATE(image_date) AS photo_day, COUNT(*) AS photos
+FROM EPIC_DATA
+GROUP BY photo_day
+ORDER BY photo_day;
+
+-- 5. Duplicate check (should return no rows)
+SELECT identifier, COUNT(*) AS cnt
+FROM EPIC_DATA
+GROUP BY identifier
+HAVING COUNT(*) > 1;
 ```
+
+EPIC photos are published 2-4 days after they are taken. When a run sees a day that is already loaded, it adds no rows: that is the MERGE working.
 
 ## Security
 

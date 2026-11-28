@@ -33,7 +33,7 @@ airflow:
       conn_login: <your_snowflake_user>
       conn_password: <your_snowflake_password>
       conn_extra:
-        account: <orgname-accountname>     # e.g. myorg-xy12345 (Snowflake: Admin > Accounts)
+        account: <orgname-accountname>     # e.g. MYORG-AB12345 (URL: app.snowflake.com/myorg/ab12345)
         warehouse: COMPUTE_WH
         database: AIRFLOW_DB
         schema: PUBLIC
