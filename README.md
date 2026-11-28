@@ -1,44 +1,36 @@
-# ETL Pipelines with Apache Airflow 3 (Astro CLI)
+# NASA EPIC ETL Pipeline with Apache Airflow 3 (Astro CLI)
 
-Three Airflow 3 DAGs that pull data from public APIs and load it into PostgreSQL and Snowflake, running locally with the Astronomer Astro CLI.
+An Airflow 3 DAG that pulls the newest photos of the whole Earth from the NASA EPIC API and loads them into Snowflake, running locally with the Astronomer Astro CLI.
 
 ![NASA EPIC pipeline](include/nasa_architecture.png)
 
 | DAG | Schedule | What it does |
 |---|---|---|
-| `weather_etl_pipeline` | daily | Current weather from the Open-Meteo API into PostgreSQL (`weather_data` table) |
 | `nasa_epic_snowflake` | daily | NASA EPIC photos of the whole Earth into Snowflake (`AIRFLOW_DB.PUBLIC.epic_data`), one row per photo, MERGE so re-runs add no duplicates |
-| `ml_pipeline` | weekly | A 3-step demo of an ML workflow (preprocess, train, evaluate) |
 
 ## Project layout
 
 ```
-dags/                         DAG files
-tests/dags/                   Tests: every DAG must load, have tags and retries >= 2
-requirements.txt              Provider packages (http, postgres, snowflake)
-docker-compose.override.yml   Extra PostgreSQL container "weather-db" for the weather data
+dags/                         The DAG (etl_nasaAPI_snowFlake.py)
+tests/dags/                   Tests: the DAG must load, have tags and retries >= 2
+requirements.txt              Provider packages (http, snowflake)
 include/                      Architecture diagram
-airflow_settings.yaml         Local connections (weather_db, open_meteo_api, nasa_api, my_snowflake_connection)
+airflow_settings.yaml         Local connections (nasa_api, my_snowflake_connection)
 Dockerfile                    Astro Runtime 3.1 (Airflow 3.1)
 ```
 
 ## Run it
 
 1. Install Docker Desktop and the [Astro CLI](https://www.astronomer.io/docs/astro/cli/install-cli) (`brew install astro` on Mac, `winget install -e --id Astronomer.Astro` on Windows).
-2. For the Snowflake DAG only: put your Snowflake user, password and account in `airflow_settings.yaml`, and run the setup SQL below in Snowflake.
+2. Put your NASA API key (free at https://api.nasa.gov) and your Snowflake user, password and account in `airflow_settings.yaml`, and run the setup SQL below in Snowflake.
 3. Start Airflow and open http://localhost:8080:
 
 ```bash
 astro dev start
 ```
 
-4. Switch a DAG ON and click **Trigger**.
-5. Check the weather data:
-
-```bash
-docker exec -it $(docker ps -qf name=weather-db) psql -U airflow -d airflow_db -c "SELECT * FROM weather_data ORDER BY timestamp DESC LIMIT 10;"
-```
-
+4. Switch `nasa_epic_snowflake` ON and click **Trigger**.
+5. Check the data in Snowflake with the SQL below.
 6. Run the tests:
 
 ```bash

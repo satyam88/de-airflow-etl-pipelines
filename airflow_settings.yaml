@@ -5,20 +5,6 @@
 
 airflow:
   connections:
-    # PostgreSQL for the weather pipeline (service "weather-db" in docker-compose.override.yml)
-    - conn_id: weather_db
-      conn_type: postgres
-      conn_host: weather-db          # service name, works on any laptop
-      conn_schema: airflow_db
-      conn_login: airflow
-      conn_password: airflow123
-      conn_port: 5432                # port INSIDE the Docker network
-
-    # Open-Meteo weather API (no key needed)
-    - conn_id: open_meteo_api
-      conn_type: http
-      conn_host: https://api.open-meteo.com
-
     # NASA API. DEMO_KEY works for testing (limited calls per hour).
     # Get your own free key at https://api.nasa.gov and put it here.
     - conn_id: nasa_api
